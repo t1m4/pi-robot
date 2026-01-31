@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Robot Settings</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        h1 { color: #4CAF50; }
+        .section {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        label {
+            display: block;
+            margin: 15px 0 5px 0;
+            color: #4CAF50;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+        input[type="range"] {
+            width: calc(100% - 60px);
+            display: inline-block;
+        }
+        .range-value {
+            display: inline-block;
+            width: 50px;
+            text-align: center;
+            background: #444;
+            padding: 8px;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 20px 10px 0 0;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .back-btn {
+            background: #555;
+        }
+        .back-btn:hover {
+            background: #666;
+        }
+        .current-value {
+            color: #888;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>⚙️ Robot Settings</h1>
+    
+    <form method="POST" action="/save_settings">
+        <!-- Detection Mode -->
+        <div class="section">
+            <h2>🎯 Detection Mode</h2>
+            <label>Mode:</label>
+            <select name="detection_mode">
+                <option value="manual" {SELECTED_MANUAL}>🎮 Manual Control</option>
+                <option value="ball" {SELECTED_BALL}>⚽ Ball Tracking (Color)</option>
+                <option value="aruco" {SELECTED_ARUCO}>📍 ArUco Marker</option>
+                <option value="face" {SELECTED_FACE}>👤 Face Detection</option>
+            </select>
+            <div class="current-value">Current mode: {CURRENT_MODE}</div>
+        </div>
+
+        <!-- Speed Settings -->
+        <div class="section">
+            <h2>⚡ Speed Settings</h2>
+            
+            <label>Forward Speed:</label>
+            <input type="range" name="forward_speed" id="forward_speed" 
+                   min="0.1" max="1.0" step="0.05" value="{FORWARD_SPEED}"
+                   oninput="document.getElementById('forward_speed_val').textContent = this.value">
+            <span class="range-value" id="forward_speed_val">{FORWARD_SPEED}</span>
+            <div class="current-value">Speed when moving forward (0.1 = slowest, 1.0 = fastest)</div>
+            
+            <label>Turn Speed:</label>
+            <input type="range" name="turn_speed" id="turn_speed" 
+                   min="0.1" max="1.0" step="0.05" value="{TURN_SPEED}"
+                   oninput="document.getElementById('turn_speed_val').textContent = this.value">
+            <span class="range-value" id="turn_speed_val">{TURN_SPEED}</span>
+            <div class="current-value">Speed when turning/searching (0.1 = slowest, 1.0 = fastest)</div>
+        </div>
+
+        <!-- Distance Sensor Settings -->
+        <div class="section">
+            <h2>📏 Distance Sensor</h2>
+            
+            <label class="checkbox-label">
+                <input type="checkbox" name="distance_enabled" value="true" {DISTANCE_CHECKED}>
+                <span>Enable Distance Sensor Safety</span>
+            </label>
+            <div class="current-value">Stop robot if obstacle detected within threshold</div>
+            
+            <label>Distance Threshold (cm):</label>
+            <input type="number" name="distance_threshold" value="{DISTANCE_THRESHOLD}" 
+                   min="5" max="200" step="5">
+            <div class="current-value">Stop if obstacle closer than this distance (in centimeters)</div>
+        </div>
+
+        <!-- Resolution Settings -->
+        <div class="section">
+            <h2>📹 Camera Resolution</h2>
+            <label>Resolution:</label>
+            <select name="resolution">
+                <option value="640x480" {SELECTED_640}>640x480 (VGA)</option>
+                <option value="800x600" {SELECTED_800}>800x600 (SVGA)</option>
+                <option value="1280x720" {SELECTED_1280}>1280x720 (HD)</option>
+                <option value="1920x1080" {SELECTED_1920}>1920x1080 (Full HD)</option>
+            </select>
+            <div class="current-value">Current: {WIDTH}x{HEIGHT}</div>
+        </div>
+        
+        <!-- Area Settings -->
+        <div class="section">
+            <h2>📏 Detection Area Thresholds</h2>
+            <label>Minimum Area (pixels):</label>
+            <input type="number" name="min_area" value="{MIN_AREA}" min="0" max="100000">
+            <div class="current-value">Objects smaller than this are ignored</div>
+            
+            <label>Maximum Area (pixels):</label>
+            <input type="number" name="max_area" value="{MAX_AREA}" min="0" max="500000">
+            <div class="current-value">Objects larger than this trigger STOP</div>
+        </div>
+        
+        <!-- HSV Settings -->
+        <div class="section">
+            <h2>🎨 Color Detection (HSV)</h2>
+            
+            <h3 style="color: #FF6B6B;">Hue (Color) - Range: 0-179</h3>
+            <label>Hue Minimum:</label>
+            <input type="number" name="hue_min" value="{HUE_MIN}" min="0" max="179">
+            <div class="current-value">Red=0-10, Orange=10-25, Yellow=25-38, Green=40-80, Blue=100-130</div>
+            
+            <label>Hue Maximum:</label>
+            <input type="number" name="hue_max" value="{HUE_MAX}" min="0" max="179">
+            <div class="current-value">Current range: {HUE_MIN} to {HUE_MAX}</div>
+            
+            <hr style="border-color: #444; margin: 20px 0;">
+            
+            <h3 style="color: #6BCF7F;">Saturation (Color Intensity) - Range: 0-255</h3>
+            <label>Saturation Minimum:</label>
+            <input type="number" name="sat_min" value="{SAT_MIN}" min="0" max="255">
+            <div class="current-value">0=Gray/White, 255=Pure color</div>
+            
+            <label>Saturation Maximum:</label>
+            <input type="number" name="sat_max" value="{SAT_MAX}" min="0" max="255">
+            <div class="current-value">Current range: {SAT_MIN} to {SAT_MAX}</div>
+            
+            <hr style="border-color: #444; margin: 20px 0;">
+            
+            <h3 style="color: #FFD93D;">Value/Brightness - Range: 0-255</h3>
+            <label>Value Minimum:</label>
+            <input type="number" name="val_min" value="{VAL_MIN}" min="0" max="255">
+            <div class="current-value">0=Black, 255=Bright</div>
+            
+            <label>Value Maximum:</label>
+            <input type="number" name="val_max" value="{VAL_MAX}" min="0" max="255">
+            <div class="current-value">Current range: {VAL_MIN} to {VAL_MAX}</div>
+            
+            <hr style="border-color: #444; margin: 20px 0;">
+            
+            <div style="background: #333; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                <strong>📊 Current Detection Range:</strong><br>
+                Lower: {LOWER}<br>
+                Upper: {UPPER}
+            </div>
+        </div>
+        
+        <button type="submit">💾 Save Settings</button>
+        <button type="button" class="back-btn" onclick="window.location.href='/'">🔙 Back to Stream</button>
+    </form>
+    <script>
+    // Add Enter key listener to all input fields
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const inputs = form.querySelectorAll('input, select');
+            
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

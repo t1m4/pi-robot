@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pi Camera - Capture</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #1a1a1a;
+            color: white;
+            margin: 20px;
+        }
+        h1 { color: #4CAF50; }
+        
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .capture-box {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .preview-box {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            max-width: {WIDTH_PLACEHOLDER}px;
+        }
+        
+        .preview-box h3 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+        
+        img.preview {
+            width: 100%;
+            height: auto;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            display: block;
+            background: #000;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 175, 80, 0.4);
+        }
+        
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+        
+        button.recording {
+            background: #f44336;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .status {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        
+        .status.success { color: #4CAF50; }
+        .status.error { color: #f44336; }
+        .status.recording { color: #ff9800; }
+        
+        .files-list {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .files-list h3 {
+            color: #4CAF50;
+            margin-top: 0;
+        }
+        
+        .file-item {
+            background: #1a1a1a;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-name {
+            flex: 1;
+            text-align: left;
+            word-break: break-all;
+        }
+        
+        .file-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .download-btn {
+            background: #2196F3;
+            padding: 8px 20px;
+            font-size: 14px;
+            min-width: 100px;
+        }
+        
+        .download-btn:hover {
+            background: #0b7dda;
+        }
+        
+        .delete-btn {
+            background: #f44336;
+            padding: 8px 20px;
+            font-size: 14px;
+            min-width: 80px;
+        }
+        
+        .delete-btn:hover {
+            background: #da190b;
+        }
+        
+        .info {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        
+        .recording-indicator {
+            display: none;
+            color: #f44336;
+            font-size: 20px;
+            margin: 10px 0;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .recording-indicator.active {
+            display: block;
+        }
+        
+        .timer {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>📷 Pi Camera - Capture</h1>
+    
+    <div class="container">
+        <div class="preview-box">
+            <h3>📹 Live Preview</h3>
+            <img id="preview" class="preview" src="/stream" alt="Camera preview" />
+        </div>
+    </div>
+    
+    <div class="capture-box">
+        <h3>📸 Capture Controls</h3>
+        
+        <div class="button-group">
+            <button id="photoBtn" onclick="capturePhoto()">📸 Take Photo</button>
+            <button id="videoBtn" onclick="toggleVideo()">🎥 Start Recording</button>
+        </div>
+        
+        <div class="recording-indicator" id="recordingIndicator">
+            🔴 RECORDING <span class="timer" id="timer">00:00</span>
+        </div>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="files-list">
+            <h3>📁 Captured Files</h3>
+            <button onclick="refreshFiles()" style="margin-bottom: 15px; min-width: 120px;">🔄 Refresh</button>
+            <div id="filesList"></div>
+        </div>
+    </div>
+    
+    <div class="info">
+        <p>
+            <a href="/" style="color: #4CAF50; text-decoration: none; font-size: 18px;">🎯 Main</a> | 
+            <a href="/settings" style="color: #4CAF50; text-decoration: none; font-size: 18px;">⚙️ Settings</a>
+        </p>
+    </div>
+    
+    <script>
+        let isRecording = false;
+        let recordingStartTime = null;
+        let timerInterval = null;
+        
+        function showStatus(message, type = '') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = 'status ' + type;
+            if (type !== 'recording') {
+                setTimeout(() => {
+                    status.textContent = '';
+                    status.className = 'status';
+                }, 5000);
+            }
+        }
+        
+        function updateTimer() {
+            if (!isRecording) return;
+            const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const seconds = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+        }
+        
+        async function capturePhoto() {
+            const btn = document.getElementById('photoBtn');
+            btn.disabled = true;
+            showStatus('📸 Capturing photo...', 'recording');
+            
+            try {
+                const response = await fetch('/api/camera/photo', {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    showStatus(`✅ Photo saved: ${data.filename}`, 'success');
+                    refreshFiles();
+                } else {
+                    showStatus(`❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        
+        async function toggleVideo() {
+            const btn = document.getElementById('videoBtn');
+            const photoBtn = document.getElementById('photoBtn');
+            const indicator = document.getElementById('recordingIndicator');
+            
+            if (!isRecording) {
+                // Start recording
+                btn.disabled = true;
+                photoBtn.disabled = true;
+                showStatus('🎥 Starting video recording...', 'recording');
+                
+                try {
+                    const response = await fetch('/api/camera/video/start', {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+                    
+                    if (data.status === 'ok') {
+                        isRecording = true;
+                        recordingStartTime = Date.now();
+                        btn.textContent = '⏹️ Stop Recording';
+                        btn.className = 'recording';
+                        indicator.classList.add('active');
+                        timerInterval = setInterval(updateTimer, 1000);
+                        showStatus('🔴 Recording in progress...', 'recording');
+                    } else {
+                        showStatus(`❌ Error: ${data.message}`, 'error');
+                        photoBtn.disabled = false;
+                    }
+                } catch (error) {
+                    showStatus(`❌ Error: ${error.message}`, 'error');
+                    photoBtn.disabled = false;
+                } finally {
+                    btn.disabled = false;
+                }
+            } else {
+                // Stop recording
+                btn.disabled = true;
+                showStatus('⏹️ Stopping recording...', 'recording');
+                
+                try {
+                    const response = await fetch('/api/camera/video/stop', {
+                        method: 'POST'
+                    });
+                    const data = await response.json();
+                    
+                    if (data.status === 'ok') {
+                        isRecording = false;
+                        clearInterval(timerInterval);
+                        btn.textContent = '🎥 Start Recording';
+                        btn.className = '';
+                        indicator.classList.remove('active');
+                        photoBtn.disabled = false;
+                        showStatus(`✅ Video saved: ${data.filename}`, 'success');
+                        refreshFiles();
+                    } else {
+                        showStatus(`❌ Error: ${data.message}`, 'error');
+                    }
+                } catch (error) {
+                    showStatus(`❌ Error: ${error.message}`, 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+        }
+        
+        async function refreshFiles() {
+            try {
+                const response = await fetch('/api/camera/files');
+                const data = await response.json();
+                
+                const filesList = document.getElementById('filesList');
+                
+                if (data.files && data.files.length > 0) {
+                    filesList.innerHTML = data.files.map(file => `
+                        <div class="file-item">
+                            <span class="file-icon">${file.endsWith('.jpg') ? '📷' : '🎥'}</span>
+                            <span class="file-name">${file}</span>
+                            <button class="download-btn" onclick="downloadFile('${file}')">⬇️ Download</button>
+                            <button class="delete-btn" onclick="deleteFile('${file}')">🗑️ Delete</button>
+                        </div>
+                    `).join('');
+                } else {
+                    filesList.innerHTML = '<p style="color: #888;">No files yet. Capture some photos or videos!</p>';
+                }
+            } catch (error) {
+                showStatus(`❌ Error loading files: ${error.message}`, 'error');
+            }
+        }
+        
+        function downloadFile(filename) {
+            window.location.href = `/api/camera/download/${filename}`;
+        }
+        
+        async function deleteFile(filename) {
+            if (!confirm(`Delete ${filename}?`)) return;
+            
+            try {
+                const response = await fetch(`/api/camera/delete/${filename}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    showStatus(`✅ Deleted: ${filename}`, 'success');
+                    refreshFiles();
+                } else {
+                    showStatus(`❌ Error: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+        
+        // Load files on page load
+        refreshFiles();
+    </script>
+</body>
+</html>

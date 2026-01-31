@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ball Follower - Camera Stream</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #1a1a1a;
+            color: white;
+            margin: 20px;
+        }
+        h1 { color: #4CAF50; }
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .stream-box {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            max-width: {WIDTH_PLACEHOLDER}px;
+        }
+        .stream-box h3 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+        img {
+            width: 100%;
+            height: auto;
+            border: 2px solid #4CAF50;
+            border-radius: 5px;
+            display: block;
+        }
+        .legend {
+            text-align: left;
+            margin: 10px 0;
+        }
+        .legend-item {
+            margin: 5px 0;
+        }
+        .color-box {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 1px solid white;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Ball Follower - Live Stream</h1>
+    
+    <div class="container">
+        <div class="stream-box">
+            <h3>📹 Main Camera View</h3>
+            <img src="/contour" alt="Camera stream" />
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="color-box" style="background: green;"></span>
+                    Green rectangles = Detected objects
+                </div>
+                <div class="legend-item">
+                    <span class="color-box" style="background: red;"></span>
+                    Red circle = Ball center
+                </div>
+                <div class="legend-item">
+                    <span class="color-box" style="background: blue;"></span>
+                    Blue lines = Turn zones
+                </div>
+                <div class="legend-item">
+                    <span class="color-box" style="background: lime;"></span>
+                    Green line = Center
+                </div>
+            </div>
+        </div>
+        
+        <div class="stream-box">
+            <h3>🎨 Color Mask (HSV)</h3>
+            <img src="/mask" alt="Color mask" />
+            <div class="legend">
+                <div class="legend-item">
+                    White = Detected color
+                </div>
+                <div class="legend-item">
+                    Black = Not detected
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+</body>
+</html>

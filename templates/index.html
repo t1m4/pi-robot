@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ball Follower - Camera Stream</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #1a1a1a;
+            color: white;
+            margin: 20px;
+        }
+        h1 { color: #4CAF50; }
+        .container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .info {
+            background: #2a2a2a;
+            padding: 15px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Robot Control Panel</h1>
+    <div class="info">
+        <p>🤖 Welcome to Robot Control Panel</p>
+        <p>📊 Resolution: {WIDTH}x{HEIGHT} @ 30 FPS</p>
+        <p>
+            <a href="/settings" style="color: #4CAF50; text-decoration: none; font-size: 18px;">⚙️ Settings</a> |
+            <a href="/control_joystick" style="color: #4CAF50; text-decoration: none; font-size: 18px;">🎮 Manual Control</a>
+            <a href="/mobile" style="color: #4CAF50; text-decoration: none; font-size: 18px;">🎮 Mobile Control</a> |
+            <a href="/target_follower" style="color: #4CAF50; text-decoration: none; font-size: 18px;">🎯 Target follower</a> |
+            <a href="/camera" style="color: #4CAF50; text-decoration: none; font-size: 18px;">🎮 Camera</a>
+        </p>
+    </div>
+</body>
+</html>
